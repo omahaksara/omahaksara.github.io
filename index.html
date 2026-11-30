@@ -89,6 +89,15 @@ h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; letter-
 .demo-name-control p { margin:7px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
 
 .catalog-intro{max-width:660px;color:var(--muted);font-size:13px;line-height:1.8;margin:-8px 0 20px}
+.qr-feature{display:flex;align-items:center;gap:15px;margin:0 0 26px;padding:16px 18px;border:1px solid #d8c7aa;background:linear-gradient(105deg,#292821 0%,#3a352c 100%);color:#f6f0e6;text-decoration:none;box-shadow:0 12px 28px #29282112;transition:transform .2s ease,border-color .2s ease}
+.qr-feature:hover{transform:translateY(-2px);border-color:#b99b70}
+.qr-feature-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid #b99b70;color:#d8c5a7;font-size:27px}
+.qr-feature-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.qr-feature-copy strong{font:500 20px/1.1 'Cormorant Garamond',serif;color:#f7f2e9}
+.qr-feature-copy small{font-size:10px;line-height:1.6;color:#c8c0b3}
+.qr-feature-action{margin-left:auto;white-space:nowrap;color:#d8bd91;font-size:9px;font-weight:700;letter-spacing:.12em}
+.qr-feature-action b{font-size:15px;margin-left:5px}
+@media(max-width:560px){.qr-feature{gap:11px;padding:13px}.qr-feature-icon{width:37px;height:37px;flex-basis:37px;font-size:23px}.qr-feature-copy strong{font-size:17px}.qr-feature-copy small{font-size:9px}.qr-feature-action{font-size:8px}}
 .catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:0 0 20px}
 .catalog-search{width:100%;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;color:var(--text);font:inherit;font-size:13px;outline-offset:3px}
 .catalog-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
@@ -335,7 +344,7 @@ body::before{opacity:.035}
     <span class="brand-name">omah<span>aksara</span><small> DIGITAL WEDDING STUDIO</small></span>
   </a>
   <nav class="top-nav" aria-label="Navigasi utama">
-    <a href="#catalog">Koleksi</a><a href="#experience">Pengalaman</a><a href="https://wa.me/6285796461157" target="_blank" rel="noopener">Konsultasi ↗</a>
+    <a href="#catalog">Koleksi</a><a href="#experience">Pengalaman</a><a href="https://omahaksara.github.io/qr/" target="_blank" rel="noopener noreferrer">QR Generator ↗</a><a href="https://wa.me/6285796461157" target="_blank" rel="noopener">Konsultasi ↗</a>
   </nav>
   <div class="music-controls-wrapper">
     <select id="music-select" aria-label="Pilih musik" onchange="changeMusic(this.value)"><option value="">Memuat musik...</option></select>
@@ -393,6 +402,11 @@ body::before{opacity:.035}
       <p id="catalog-count">Koleksi tema</p>
     </div>
     <p class="catalog-intro">Dari romantis yang lembut hingga modern yang berani. Setiap desain punya bahasa visualnya sendiri—temukan yang paling mewakili cerita kalian.</p>
+    <a class="qr-feature" href="https://omahaksara.github.io/qr/" target="_blank" rel="noopener noreferrer" aria-label="Buka QR Generator Omah Aksara">
+      <span class="qr-feature-icon" aria-hidden="true">▦</span>
+      <span class="qr-feature-copy"><strong>Butuh QR Code untuk acara atau bisnis?</strong><small>Buat QR dari link, nomor WhatsApp, atau teks. Gratis dan bisa diunduh sebagai PNG.</small></span>
+      <span class="qr-feature-action">BUAT QR <b aria-hidden="true">↗</b></span>
+    </a>
     <div class="demo-name-control">
       <label for="preview-guest-name">Nama tamu untuk pratinjau</label>
       <input id="preview-guest-name" type="text" maxlength="80" autocomplete="off" placeholder="Contoh: Ridwan dan Keluarga" value="Nama Tamu">
