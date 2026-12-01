@@ -99,7 +99,7 @@
   }
   document.addEventListener('DOMContentLoaded',()=>{
     const field=document.getElementById('adminApiUrl');
-    if(field){field.value=localStorage.getItem(KEY)||'';field.addEventListener('change',()=>{if(field.value.trim())localStorage.setItem(KEY,field.value.trim());else localStorage.removeItem(KEY);});}
+    if(field){field.value=localStorage.getItem(KEY)||'https://script.google.com/macros/s/AKfycbxkWO_0SAQDeGskbE-1lptWvli9DAAz9MA7qrg867J1qprolECNf2vx-wthsGHUPGW3/exec';field.addEventListener('change',()=>{if(field.value.trim())localStorage.setItem(KEY,field.value.trim());else localStorage.removeItem(KEY);});}
   });
 })();
 </script>
