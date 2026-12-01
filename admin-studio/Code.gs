@@ -101,7 +101,7 @@ function pollAdminApi_(requestIdInput, callbackInput) {
     if (meta && meta.fileId) {
       const file = DriveApp.getFileById(meta.fileId);
       response = JSON.parse(file.getBlob().getDataAsString("UTF-8"));
-      file.setTrashed(true);
+      try { file.setTrashed(true); } catch (cleanupError) {}
     } else {
       response = meta;
     }
