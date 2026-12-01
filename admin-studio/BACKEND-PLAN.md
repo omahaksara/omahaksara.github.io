@@ -1,46 +1,59 @@
-# Admin Studio — rencana backend aman
+# Omah Aksara Admin Studio — deployment notes
 
-## Status sekarang
+## Target architecture
 
-`index.html` adalah prototipe penyusun draft yang berjalan di browser. Ia dapat membaca registry tema aktif, menampilkan pratinjau tema demo, mengompres gambar, memilih musik berlisensi untuk pelanggan, dan mengekspor JSON/media. Draft formulir disimpan pada browser lokal.
+- Admin UI: static page on GitHub Pages at `/admin-studio/`.
+- Admin backend: a separate Google Apps Script project named **Omah Aksara Admin Studio**.
+- Private draft storage: Google Drive folder owned by the Apps Script project.
+- Admin index/CRM: only the `Admin_*` tabs in the configured spreadsheet.
+- Public invitation: published to `omahaksara/invitation` only after an explicit Publish action.
 
-Halaman GitHub Pages bersifat publik. **Jangan menambahkan password, token GitHub, atau kredensial Google ke JavaScript, HTML publik, maupun localStorage.** Mode lokal bukan login admin dan belum mengunggah atau menerbitkan undangan.
+Google Apps Script is a data/API bridge only. The daily admin interface is opened from GitHub Pages, not from the Apps Script URL.
 
-## Arsitektur produksi yang disarankan
+## Cross-origin bridge
 
-1. Pertahankan katalog GitHub Pages sebagai etalase publik.
-2. Buat **proyek Google Apps Script admin yang terpisah** dari `invitation/backend/Code.gs`. Jangan menambahkan fungsi admin ke deployment RSVP/buku tamu produksi.
-3. Sajikan panel admin melalui Apps Script HTML Service dan panggil server dengan `google.script.run`. Ini menghindari ketergantungan pada CORS lintas domain Apps Script.
-4. Batasi deployment ke akun Google pemilik/admin saja. Login akun Google lebih aman daripada password bersama yang diperiksa oleh JavaScript.
-5. Simpan token GitHub hanya pada Script Properties proyek admin. Gunakan fine-grained token yang dibatasi ke satu repositori `omahaksara/invitation` dan izin Contents minimum yang diperlukan.
-6. Server admin memvalidasi seluruh payload, slug, tema aktif, skema V2, ukuran/jenis file, serta path sebelum menulis ke GitHub.
+GitHub Pages and Apps Script are different origins. The frontend therefore does not depend on browser CORS or put a GitHub token in public JavaScript.
 
-## Alur data
+1. The browser submits an HTTPS form to the Apps Script Web App in a hidden iframe.
+2. Apps Script runs a strict allowlist of admin operations and stores the result briefly in Script Cache.
+3. The browser polls a JSONP response using a cryptographically random request ID.
+4. Small results are kept in CacheService. Large draft/media responses are written temporarily to a private Drive folder and deleted after retrieval.
 
-- Buat slug unik; tolak `demo-katalog`, slug invalid, dan slug klien yang sudah ada.
-- Simpan gambar terkompresi ke `clients/<slug>/assets/`.
-- Simpan musik upload ke folder aset klien; musik katalog menggunakan path resmi dari `assets/music/library/manifest.json` hanya jika `customerUse: true` dan lisensinya terkonfirmasi.
-- Susun `data.json` dengan `schemaVersion: 2`, tema dari registry aktif, status awal `draft`, dan path relatif yang benar.
-- Jalankan validasi data dan referensi aset sebelum status dapat diubah menjadi `published`.
-- Untuk publikasi, siapkan perubahan pada branch khusus klien dan buat Pull Request. Merge hanya setelah pemeriksaan tema, aset, URL, RSVP, buku tamu, dan tampilan selesai.
+The frontend stores only the Apps Script Web App URL in local browser storage. It does not store the admin password or session token. The session token exists in page memory only and expires through CacheService.
 
-## Pengamanan wajib
+## Install / update
 
-- Jangan mengubah atau mengganti `backend/Code.gs` yang melayani RSVP dan buku tamu.
-- Jangan pernah mengubah data klien lama tanpa menampilkan diff dan meminta konfirmasi eksplisit.
-- Jangan menimpa slug yang sudah ada; untuk revisi klien, baca versi sekarang dan tampilkan perbedaan.
-- Upload media harus dibatasi ukuran, MIME type, ekstensi, nama file aman, dan jumlah file.
-- Tolak path traversal, nama file duplikat tanpa konfirmasi, serta payload yang melebihi batas.
-- Jangan menaruh endpoint privat, token, kata sandi, atau isi spreadsheet di JSON undangan.
-- Catat siapa melakukan tindakan, slug, waktu, dan commit SHA tanpa mencatat password/token.
-- Sediakan backup dan cara rollback sebelum tombol publish diaktifkan.
+1. In the separate **Omah Aksara Admin Studio** Apps Script project, replace the contents of `Code.gs` with `Code.gs` from this directory.
+2. Keep the existing Script Properties. Do not rerun spreadsheet setup and do not paste this backend into the production RSVP/guestbook project.
+3. Save the Apps Script project and update the existing Web App deployment to a new version. Keep the same deployment URL if possible.
+4. Open `https://omahaksara.github.io/admin-studio/` after this branch is merged and GitHub Pages has deployed.
+5. On the login screen, paste the Web App URL for the **Admin Studio** project. Do not use the invitation RSVP/guestbook API URL shown in the invitation form.
+6. Sign in with the existing Admin Studio password.
 
-## Kriteria selesai sebelum dipakai pelanggan
+The Web App must be reachable by the GitHub Pages browser. The server still verifies the admin password and every protected operation checks the short-lived session token. Never put `OA_GITHUB_TOKEN`, password hashes, or plaintext passwords in this repository.
 
-- Login diuji dari akun admin yang benar; akun lain ditolak.
-- Upload banyak foto, kompresi, penamaan, dan path relatif diuji.
-- JSON lolos `npm run test:static` pada repositori invitation.
-- Seluruh tema aktif diuji dengan draft uji, bukan data klien nyata.
-- Preview desktop/mobile lulus.
-- RSVP dan buku tamu tetap menggunakan endpoint lama dan lulus tes pada lingkungan uji.
-- Publish dan rollback diuji pada slug uji terisolasi.
+## Supported API operations
+
+The bridge exposes only an explicit allowlist: login, logout, admin defaults, draft listing/loading/saving, published invitation listing, registry access, publish, and admin order operations. Unknown method names are rejected.
+
+## Safety boundaries
+
+- Do not change `omahaksara/invitation/backend/Code.gs` or the production RSVP/guestbook deployment.
+- Do not change existing invitation data, old URLs, RSVP, or guestbook endpoints.
+- Drafts remain private in Google Drive. Publishing is a separate explicit action.
+- Existing slugs are rejected by the backend; a new draft cannot overwrite an existing client.
+- The public repository contains frontend and backend source only, never Script Properties or secrets.
+- Do not merge this PR or use the panel for customer orders until the bridge has been deployed and the end-to-end tests below pass.
+
+## Verification checklist
+
+- [ ] GitHub Pages page loads from `/admin-studio/`.
+- [ ] Admin Web App URL can be saved in the browser.
+- [ ] Correct password logs in; incorrect password is rejected and rate-limited.
+- [ ] Draft list and published list load.
+- [ ] A test draft can be saved to private Drive and loaded again, including its media.
+- [ ] Import WhatsApp → GPT → JSON fills the intended form fields and leaves unknown data blank.
+- [ ] JSON export is valid `schemaVersion: 2`.
+- [ ] Preview uses the invitation engine in demo mode and does not submit RSVP/guestbook data.
+- [ ] Publish is tested only with a disposable unique test slug.
+- [ ] Existing production RSVP, guestbook, client records, and invitation URLs remain unchanged.
