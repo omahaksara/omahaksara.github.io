@@ -30,7 +30,7 @@ The frontend stores only the Apps Script Web App URL in local browser storage. I
 5. On the login screen, paste the Web App URL for the **Admin Studio** project. Do not use the invitation RSVP/guestbook API URL shown in the invitation form.
 6. Sign in with the existing Admin Studio password.
 
-The Web App must be reachable by the GitHub Pages browser. The server still verifies the admin password and every protected operation checks the short-lived session token. Never put `OA_GITHUB_TOKEN`, password hashes, or plaintext passwords in this repository.
+For the Apps Script Web App deployment, use **Execute as: Me** and **Who has access: Anyone** so the static GitHub Pages page can reach the bridge without a Google sign-in redirect. This is an internet-reachable endpoint, not an anonymous admin: the server verifies the strong admin password, applies a login lockout, and every protected operation checks the short-lived session token. Keep the password unique and at least 12 characters. Never put `OA_GITHUB_TOKEN`, password hashes, or plaintext passwords in this repository.
 
 ## Supported API operations
 
