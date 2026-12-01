@@ -1,12 +1,29 @@
 # Omah Aksara Admin Studio
 
-Prototype workspace at /admin-studio/ for preparing invitation drafts.
+GitHub Pages admin workspace at `/admin-studio/`.
 
-Current: 7-step wizard, canonical active-theme registry lookup, V2 draft JSON builder, browser-side WebP/JPEG compression, bulk gallery selection, local form draft storage, media manifest/export, and preview URL generation.
+## Architecture
 
-Security boundary: this is NOT a secure authenticated admin or publishing system. GitHub Pages serves public static files. A JavaScript-only password is not security, so no password is embedded here. The page explicitly labels local-only mode. Login/session verification, Drive upload, cross-device drafts, slug uniqueness checks, client-file writes, publishing, and Apps Script integration are not implemented.
+- `index.html`: static admin interface hosted by GitHub Pages.
+- `Code.gs`: backend bridge for the separate Google Apps Script project **Omah Aksara Admin Studio**.
+- `BACKEND-PLAN.md`: deployment steps, API design, and safety checklist.
 
-Next integration must use a server-side admin API with credentials in Script Properties, session/token validation, Drive folder mapping, upload type/size checks, and allowlisted actions. Keep existing RSVP/guestbook handlers unchanged. Test with an isolated Apps Script deployment, test spreadsheet, and test Drive folder before production. Follow invitation/docs/DATA-SCHEMA.md. Exported data is always draft and must be validated before use.
+The daily interface is opened from GitHub Pages. Google Apps Script is used only as the private data/API bridge for authentication, Drive drafts, admin indexes, and explicit publishing to `omahaksara/invitation`.
 
+## Included in the UI
 
-See [BACKEND-PLAN.md](./BACKEND-PLAN.md) for the secure production architecture and setup requirements.
+- Seven-step invitation workflow and active theme registry.
+- WhatsApp conversation → GPT prompt → schemaVersion 2 JSON import.
+- Safe import mode and contextual text suggestions.
+- Media selection/compression, local preview, validation, JSON export.
+- Private draft save/load and explicit publish workflow through the Admin Apps Script bridge.
+
+## Security boundaries
+
+- Never put GitHub tokens, password hashes, or plaintext passwords in this public repository.
+- The frontend stores only the Admin Apps Script Web App URL in local browser storage. Passwords are verified server-side; the session token remains in page memory.
+- Drafts and media are private in Google Drive until explicit publishing.
+- Do not paste this Admin Studio backend into the production RSVP/guestbook Apps Script project.
+- Existing invitation client data, URLs, RSVP, guestbook, and production endpoints must remain unchanged.
+
+This PR must stay unmerged until the separate Admin Apps Script project is updated and the login, draft save/load, media restoration, and isolated test publish flow have been verified.
