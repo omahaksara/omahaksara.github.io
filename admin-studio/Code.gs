@@ -112,7 +112,10 @@ function pollAdminApi_(requestIdInput, callbackInput) {
 }
 
 function jsonpAdminResponse_(callback, value) {
-  const safe = JSON.stringify(value).replace(/</g, "\\u003c").replace(/\\u2028/g, "\\u2028").replace(/\\u2029/g, "\\u2029");
+  const safe = JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(new RegExp(String.fromCharCode(0x2028), "g"), "\\u2028")
+    .replace(new RegExp(String.fromCharCode(0x2029), "g"), "\\u2029");
   return ContentService.createTextOutput(callback + "(" + safe + ");")
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
