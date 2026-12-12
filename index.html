@@ -543,84 +543,29 @@ function changeMusic(downloadUrl) {
 async function loadKatalog(){
   const grid=document.getElementById('catalog-grid');
   if(!grid)return;
-  const fallback=[
-    {slug:"aksara-nocturne",name:"Aksara Nocturne",status:'active'},
-    {slug:"aksara-signature",name:"Aksara Signature",status:'active'},
-    {slug:"aksara-velora",name:"Aksara Velora",status:'active'},
-    {slug:"aksav",name:"Aksav",status:'active'},
-    {slug:"army",name:"Army — Forest & Champagne",status:'active'},
-    {slug:"atelier-editorial",name:"Atelier Editorial",status:'active'},
-    {slug:"aurelia-noir",name:"Aurelia Noir",status:'active'},
-    {slug:"botanical-garden",name:"Botanical Garden",status:'active'},
-    {slug:"calestial",name:"Calestial Royale",status:'active'},
-    {slug:"earty",name:"Earty",status:'active'},
-    {slug:"elegance",name:"Elegance",status:'active'},
-    {slug:"gebyok-candra",name:"Gebyok Candra",status:'active'},
-    {slug:"groom",name:"Groom — Serenade Taupe",status:'active'},
-    {slug:"jendela-senja",name:"Jendela Senja",status:'active'},
-    {slug:"karsa",name:"Karsa",status:'active'},
-    {slug:"kencana-jawa",name:"Kencana Jawa",status:'active'},
-    {slug:"kinze",name:"Kinze",status:'active'},
-    {slug:"luma",name:"LUMA — Cinematic 3D Story",status:'active'},
-    {slug:"lume",name:"Lume",status:'active'},
-    {slug:"lumiere-bloom",name:"Lumière Bloom",status:'active'},
-    {slug:"lumina",name:"Lumina — Gen-Z Editorial",status:'active'},
-    {slug:"nexus",name:"Nexus — Cinematic Portal",status:'active'},
-    {slug:"nox",name:"Nox",status:'active'},
-    {slug:"romantic-floral",name:"Romantic Floral",status:'active'},
-    {slug:"royal-vintage",name:"Royal Vintage",status:'active'},
-    {slug:"sagara",name:"Sagara",status:'active'},
-    {slug:"serena-ivory",name:"Serena Ivory",status:'active'},
-    {slug:"sirein",name:"Sirein",status:'active'},
-    {slug:"sunda-watercolor",name:"Sunda Watercolor",status:'active'},
-    {slug:"taupe",name:"Taupe",status:'active'},
-    {slug:"velvet-romance",name:"Velvet Romance",status:'active'}
-  ];
-  let themes=fallback;
+  let themes=[];
+  let registryError="";
   try{
     const res=await fetch('https://raw.githubusercontent.com/omahaksara/invitation/main/templates/registry.json',{cache:'no-store'});
     if(!res.ok)throw new Error('Registry tema tidak tersedia');
     const registry=await res.json();
-    const active=Array.isArray(registry.themes)?registry.themes.filter(item=>item&&item.status==='active'&&/^[a-z0-9][a-z0-9-]*$/.test(item.slug)&&typeof item.name==='string').map(item=>({slug:item.slug,name:item.name,status:item.status})):[];
-    if(active.length)themes=[...new Map(active.map(item=>[item.slug,item])).values()];
-  }catch(err){console.warn('Registry tema tidak dapat dimuat; memakai daftar tema aktif cadangan.',err)}
-  const categories={
-    'botanical-garden':'floral','romantic-floral':'floral','lumiere-bloom':'floral','velvet-romance':'floral','serena-ivory':'floral','sunda-watercolor':'floral',
-    'royal-vintage':'classic','karsa':'classic','aksara-signature':'classic','aksara-velora':'classic','sirein':'classic','groom':'classic',
-    'sagara':'modern','atelier-editorial':'modern','lumina':'modern','kencana-jawa':'classic',
-    'aksara-nocturne':'dark','aurelia-noir':'dark','calestial':'dark','kinze':'dark','gebyok-candra':'dark',
-    'elegance':'modern','lume':'floral','taupe':'classic','nox':'dark','earty':'dark','aksav':'modern'
-  };
+    if(registry.schemaVersion!==2||!Array.isArray(registry.themes))throw new Error('Schema registry tema tidak didukung');
+    const active=registry.themes.filter(item=>item&&item.status==='active').map(item=>{
+      if(!/^[a-z0-9][a-z0-9-]*$/.test(item.slug||'')||typeof item.name!=='string'||!item.name.trim()||
+        !['floral','classic','modern','dark'].includes(item.category)||typeof item.description!=='string'||!item.description.trim()){
+        throw new Error('Metadata tema aktif tidak lengkap: '+(item.slug||'tema tanpa slug'));
+      }
+      return {slug:item.slug,name:item.name,status:item.status,category:item.category,description:item.description};
+    });
+    if(!active.length)throw new Error('Registry belum memiliki tema aktif');
+    const unique=new Map(active.map(item=>[item.slug,item]));
+    if(unique.size!==active.length)throw new Error('Registry memiliki slug tema duplikat');
+    themes=[...unique.values()];
+  }catch(err){
+    console.warn('Registry tema tidak dapat dimuat; katalog dinonaktifkan sementara agar tidak menampilkan daftar yang kedaluwarsa.',err);
+    registryError='Daftar tema resmi belum dapat dimuat. Muat ulang halaman beberapa saat lagi.';
+  }
   const categoryLabels={floral:'Floral & romantis',classic:'Klasik & timeless',modern:'Modern & elegan',dark:'Dark luxury'};
-  const themeDescriptions={
-    'aksara-nocturne':'Nuansa malam yang dramatis dan intim',
-    'aksara-signature':'Elegan, editorial, dan berkarakter',
-    'aksara-velora':'Minimalis hangat dengan sentuhan editorial',
-    'sagara':'Nuansa pesisir, biru laut, dan kaca yang lembut',
-    'atelier-editorial':'Editorial modern dengan palet sage dan ivory',
-    'kencana-jawa':'Adat Jawa yang anggun dengan sentuhan klasik',
-    'gebyok-candra':'Gebyok Jawa bernuansa indigo malam dengan ornamen emas dan pintu pembuka yang anggun',
-    'lumina':'Gen-Z editorial dengan bento layout dan nuansa polaroid',
-    'aurelia-noir':'Kemewahan gelap dengan aksen berkelas',
-    'botanical-garden':'Romantis dengan sentuhan taman alami',
-    'calestial':'Kemegahan langit malam, bintang, dan aksen emas',
-    'groom':'Hangat, earthy, dan anggun dengan karakter editorial',
-    'kinze':'Editorial modern dengan palet navy dan emas',
-    'serena-ivory':'Ivory lembut dengan aksen mauve yang romantis',
-    'elegance':'Minimalis modern yang bersih dan anggun',
-    'karsa':'Hangat, klasik, dan sarat makna',
-    'lumiere-bloom':'Lembut, floral, dan bercahaya',
-    'romantic-floral':'Romansa bunga dengan nuansa lembut',
-    'royal-vintage':'Klasik megah dengan rasa vintage',
-    'sirein':'Sederhana, tenang, dan personal',
-    'sunda-watercolor':'Watercolor Pasundan dengan tekstur kertas, floral lembut, dan detail budaya Sunda yang halus',
-    'velvet-romance':'Romantis mewah dengan suasana sinematik',
-    'lume':'Romantis lembut dengan nuansa beige, taupe, dan tipografi script',
-    'nox':'Terracotta hangat dengan karakter editorial dan suasana senja',
-    'taupe':'Minimalis premium dengan palet cream, taupe, dan bentuk arch',
-    'earty':'Dark luxury bernuansa navy dengan aksen emas klasik',
-    'aksav':'Cokelat hangat yang cerah, estetik, dan elegan dengan sentuhan editorial'
-  };
   const guestInput=document.getElementById('preview-guest-name');
   const search=document.getElementById('catalog-search');
   const filterWrap=document.getElementById('catalog-filters');
@@ -633,11 +578,19 @@ async function loadKatalog(){
     });
   }
   function render(){
+    if(registryError){
+      grid.replaceChildren();
+      const notice=document.createElement('div');
+      notice.className='catalog-empty';
+      notice.textContent=registryError;
+      grid.append(notice);
+      if(count)count.textContent='Registry tema tidak tersedia';
+      return;
+    }
     const cta=document.getElementById('catalog-theme-cta');
     if(cta){const arrow=cta.querySelector('span');cta.firstChild.textContent='LIHAT '+themes.length+' TEMA ';if(arrow)cta.append(arrow)}
     const shown=themes.filter(theme=>{
-      const cat=categories[theme.slug]||'modern';
-      return (selectedFilter==='all'||cat===selectedFilter)&&((theme.name+' '+theme.slug).toLowerCase().includes(query));
+      return (selectedFilter==='all'||theme.category===selectedFilter)&&((theme.name+' '+theme.slug).toLowerCase().includes(query));
     });
     grid.replaceChildren();
     if(!shown.length){
@@ -650,7 +603,7 @@ async function loadKatalog(){
       const waLink='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo Omah Aksara, saya tertarik melihat dan memesan tema '+title+'.');
       const card=document.createElement('article');card.className='card';
       const thumb=document.createElement('div');thumb.className='thumb';
-      const badge=document.createElement('div');badge.className='badge';badge.textContent=categoryLabels[categories[theme.slug]||'modern'];
+      const badge=document.createElement('div');badge.className='badge';badge.textContent=categoryLabels[theme.category];
       const loading=document.createElement('div');loading.className='preview-loading';loading.textContent='Memuat pratinjau';
       const frame=document.createElement('iframe');frame.src=demo;frame.loading='lazy';frame.title='Pratinjau visual '+title;frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.referrerPolicy='no-referrer';frame.setAttribute('loading','lazy');
       frame.addEventListener('load',()=>{thumb.classList.add('is-loaded');thumb.classList.remove('is-error');loading.textContent='Pratinjau siap'});
@@ -658,7 +611,7 @@ async function loadKatalog(){
       thumb.append(badge,frame,loading);
       const body=document.createElement('div');body.className='card-body';
       const heading=document.createElement('h3');heading.className='card-title';heading.textContent=title;
-      const meta=document.createElement('div');meta.className='card-meta';meta.textContent=themeDescriptions[theme.slug]||'Desain undangan digital yang dapat dipersonalisasi';
+      const meta=document.createElement('div');meta.className='card-meta';meta.textContent=theme.description;
       const buttons=document.createElement('div');buttons.className='card-buttons';
       const demoButton=document.createElement('a');demoButton.href=demo;demoButton.target='_blank';demoButton.rel='noopener noreferrer';demoButton.className='btn btn-outline catalog-demo-link';demoButton.dataset.theme=theme.slug;demoButton.textContent='Lihat demo ↗';
       const orderButton=document.createElement('a');orderButton.href=waLink;orderButton.target='_blank';orderButton.rel='noopener noreferrer';orderButton.className='btn btn-solid';orderButton.textContent='Tanya / pesan';
