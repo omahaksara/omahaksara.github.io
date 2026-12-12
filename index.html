@@ -438,10 +438,6 @@ body::before{opacity:.035}
       <input id="catalog-search" class="catalog-search" type="search" placeholder="Cari nama tema…" aria-label="Cari tema undangan">
       <div id="catalog-filters" class="catalog-filters" aria-label="Filter kategori tema">
         <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">Semua tema</button>
-        <button type="button" class="filter-chip" data-filter="floral" aria-pressed="false">Floral</button>
-        <button type="button" class="filter-chip" data-filter="classic" aria-pressed="false">Klasik</button>
-        <button type="button" class="filter-chip" data-filter="modern" aria-pressed="false">Modern</button>
-        <button type="button" class="filter-chip" data-filter="dark" aria-pressed="false">Dark luxury</button>
       </div>
     </div>
     <div id="catalog-grid" class="grid" aria-live="polite"></div>
@@ -566,7 +562,7 @@ async function loadKatalog(){
     registryError='Daftar tema resmi belum dapat dimuat. Muat ulang halaman beberapa saat lagi.';
   }
   const categoryLabels={floral:'Floral & romantis',classic:'Klasik & timeless',modern:'Modern & elegan',dark:'Dark luxury',cultural:'Tradisi Nusantara',minimal:'Minimalis'};
-  const categoryLabel=key=>categoryLabels[key]||String(key||'Pilihan').replace(/[-_]/g,' ').replace(/\\b\\w/g,char=>char.toUpperCase());
+  const categoryLabel=key=>categoryLabels[key]||String(key||'Pilihan').replace(/[-_]/g,' ');
   const guestInput=document.getElementById('preview-guest-name');
   const search=document.getElementById('catalog-search');
   const filterWrap=document.getElementById('catalog-filters');
