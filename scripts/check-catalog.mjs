@@ -15,6 +15,8 @@ for (const [index, source] of scripts.entries()) {
 
 check(html.includes('function syncCategoryFilters()'), 'Builder filter kategori dinamis tidak ditemukan.');
 check(html.includes('syncCategoryFilters();'), 'Builder filter kategori tidak dipanggil.');
+check(html.includes("grid.querySelectorAll('iframe[data-theme]')"), 'Preview iframe tidak disinkronkan dengan nama tamu.');
+check(html.includes('frame.dataset.theme=theme.slug'), 'Preview iframe belum menyimpan slug tema untuk sinkronisasi.');
 check(!/data-filter="(?:floral|classic|modern|dark|cultural|minimal)"/.test(html),
   'Tombol kategori statis ditemukan; filter harus berasal dari registry.');
 
