@@ -606,8 +606,13 @@ async function loadKatalog(){
   }
   function updateDemoLinks(){
     const guest=(guestInput?.value||'').trim()||'Nama Tamu';
+    const demoUrl=slug=>'https://omahaksara.github.io/i/demo-katalog/'+encodeURIComponent(guest)+'?theme='+encodeURIComponent(slug||'');
     grid.querySelectorAll('.catalog-demo-link').forEach(link=>{
-      link.href='https://omahaksara.github.io/i/demo-katalog/'+encodeURIComponent(guest)+'?theme='+encodeURIComponent(link.dataset.theme||'');
+      link.href=demoUrl(link.dataset.theme);
+    });
+    grid.querySelectorAll('iframe[data-theme]').forEach(frame=>{
+      const nextUrl=demoUrl(frame.dataset.theme);
+      if(frame.src!==nextUrl)frame.src=nextUrl;
     });
   }
   function render(){
@@ -638,7 +643,7 @@ async function loadKatalog(){
       const thumb=document.createElement('div');thumb.className='thumb';
       const badge=document.createElement('div');badge.className='badge';badge.textContent=categoryLabel(theme.category);
       const loading=document.createElement('div');loading.className='preview-loading';loading.textContent='Memuat pratinjau';
-      const frame=document.createElement('iframe');frame.src=demo;frame.loading='lazy';frame.title='Pratinjau visual '+title;frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.referrerPolicy='no-referrer';frame.setAttribute('loading','lazy');
+      const frame=document.createElement('iframe');frame.src=demo;frame.dataset.theme=theme.slug;frame.loading='lazy';frame.title='Pratinjau visual '+title;frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.referrerPolicy='no-referrer';frame.setAttribute('loading','lazy');
       frame.addEventListener('load',()=>{thumb.classList.add('is-loaded');thumb.classList.remove('is-error');loading.textContent='Pratinjau siap'});
       frame.addEventListener('error',()=>{thumb.classList.add('is-error');loading.textContent='Pratinjau belum tersedia'});
       thumb.append(badge,frame,loading);
