@@ -552,7 +552,7 @@ async function loadKatalog(){
     if(registry.schemaVersion!==2||!Array.isArray(registry.themes))throw new Error('Schema registry tema tidak didukung');
     const active=registry.themes.filter(item=>item&&item.status==='active').map(item=>{
       if(!/^[a-z0-9][a-z0-9-]*$/.test(item.slug||'')||typeof item.name!=='string'||!item.name.trim()||
-        !['floral','classic','modern','dark'].includes(item.category)||typeof item.description!=='string'||!item.description.trim()){
+        typeof item.category!=='string'||!/^[a-z][a-z0-9-]*$/.test(item.category)||typeof item.description!=='string'||!item.description.trim()){
         throw new Error('Metadata tema aktif tidak lengkap: '+(item.slug||'tema tanpa slug'));
       }
       return {slug:item.slug,name:item.name,status:item.status,category:item.category,description:item.description};
@@ -565,12 +565,31 @@ async function loadKatalog(){
     console.warn('Registry tema tidak dapat dimuat; katalog dinonaktifkan sementara agar tidak menampilkan daftar yang kedaluwarsa.',err);
     registryError='Daftar tema resmi belum dapat dimuat. Muat ulang halaman beberapa saat lagi.';
   }
-  const categoryLabels={floral:'Floral & romantis',classic:'Klasik & timeless',modern:'Modern & elegan',dark:'Dark luxury'};
+  const categoryLabels={floral:'Floral & romantis',classic:'Klasik & timeless',modern:'Modern & elegan',dark:'Dark luxury',cultural:'Tradisi Nusantara',minimal:'Minimalis'};
+  const categoryLabel=key=>categoryLabels[key]||String(key||'Pilihan').replace(/[-_]/g,' ').replace(/\\b\\w/g,char=>char.toUpperCase());
   const guestInput=document.getElementById('preview-guest-name');
   const search=document.getElementById('catalog-search');
   const filterWrap=document.getElementById('catalog-filters');
   const count=document.getElementById('catalog-count');
   let selectedFilter='all', query='';
+  function syncCategoryFilters(){
+    if(!filterWrap)return;
+    const preferred=['floral','classic','modern','dark','cultural','minimal'];
+    const categories=[...new Set(themes.map(theme=>theme.category))].sort((a,b)=>{
+      const ai=preferred.indexOf(a),bi=preferred.indexOf(b);
+      if(ai!==-1||bi!==-1)return (ai===-1?99:ai)-(bi===-1?99:bi);
+      return categoryLabel(a).localeCompare(categoryLabel(b),'id');
+    });
+    filterWrap.replaceChildren();
+    const addChip=(value,label)=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='filter-chip';button.dataset.filter=value;
+      button.setAttribute('aria-pressed',String(value===selectedFilter));button.textContent=label;
+      filterWrap.append(button);
+    };
+    addChip('all','Semua tema');
+    categories.forEach(category=>addChip(category,categoryLabel(category)));
+  }
   function updateDemoLinks(){
     const guest=(guestInput?.value||'').trim()||'Nama Tamu';
     grid.querySelectorAll('.catalog-demo-link').forEach(link=>{
@@ -590,7 +609,7 @@ async function loadKatalog(){
     const cta=document.getElementById('catalog-theme-cta');
     if(cta){const arrow=cta.querySelector('span');cta.firstChild.textContent='LIHAT '+themes.length+' TEMA ';if(arrow)cta.append(arrow)}
     const shown=themes.filter(theme=>{
-      return (selectedFilter==='all'||theme.category===selectedFilter)&&((theme.name+' '+theme.slug).toLowerCase().includes(query));
+      return (selectedFilter==='all'||theme.category===selectedFilter)&&((theme.name+' '+theme.slug+' '+theme.description+' '+categoryLabel(theme.category)).toLocaleLowerCase('id').includes(query));
     });
     grid.replaceChildren();
     if(!shown.length){
@@ -603,7 +622,7 @@ async function loadKatalog(){
       const waLink='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo Omah Aksara, saya tertarik melihat dan memesan tema '+title+'.');
       const card=document.createElement('article');card.className='card';
       const thumb=document.createElement('div');thumb.className='thumb';
-      const badge=document.createElement('div');badge.className='badge';badge.textContent=categoryLabels[theme.category];
+      const badge=document.createElement('div');badge.className='badge';badge.textContent=categoryLabel(theme.category);
       const loading=document.createElement('div');loading.className='preview-loading';loading.textContent='Memuat pratinjau';
       const frame=document.createElement('iframe');frame.src=demo;frame.loading='lazy';frame.title='Pratinjau visual '+title;frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');frame.referrerPolicy='no-referrer';frame.setAttribute('loading','lazy');
       frame.addEventListener('load',()=>{thumb.classList.add('is-loaded');thumb.classList.remove('is-error');loading.textContent='Pratinjau siap'});
