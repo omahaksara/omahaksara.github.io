@@ -136,6 +136,24 @@ h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; letter-
 .card-buttons .btn-solid{background:var(--text)!important;color:#fff!important;border-color:var(--text)}
 .catalog-empty{grid-column:1/-1;padding:38px 18px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px}
 
+/* Mobile catalog polish: stable card rhythm, readable descriptions, and tap-friendly actions */
+.card-meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.55;min-height:4.65em}
+.card-buttons .btn{line-height:1.35;overflow-wrap:anywhere}
+.catalog-search:focus-visible,.filter-chip:focus-visible,.card-buttons .btn:focus-visible{outline:2px solid var(--primary-dark);outline-offset:3px}
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .thumb{aspect-ratio:4/5}
+  .card-body{padding:10px;gap:0}
+  .card-title{font-size:clamp(16px,4.5vw,20px);overflow-wrap:anywhere;min-height:2.3em}
+  .card-meta{font-size:9px;min-height:4.65em;margin-bottom:10px}
+  .card-buttons{grid-template-columns:1fr;gap:7px}
+  .card-buttons .btn{min-height:40px;padding:9px 6px;font-size:10px}
+  .badge{max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .catalog-count{font-size:11px}
+}
+@media(max-width:360px){.grid{gap:8px}.card-body{padding:8px}.card-title{font-size:16px}.card-buttons .btn{font-size:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slider-wrapper{animation:none!important}}
+
 /* Portofolio karya klien */
 .portfolio-intro{max-width:660px;color:var(--muted);font-size:13px;line-height:1.8;margin:-8px 0 20px}
 .portfolio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
