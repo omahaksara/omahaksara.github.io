@@ -5,7 +5,7 @@ const html = await readFile('index.html', 'utf8');
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1]).filter(source => source.trim());
 check(scripts.length > 0, 'Tidak ditemukan JavaScript inline pada index.html.');
 for (const [index, source] of scripts.entries()) {
