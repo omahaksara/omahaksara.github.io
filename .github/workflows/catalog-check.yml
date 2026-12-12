@@ -1,0 +1,31 @@
+name: Catalog quality check
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - '.github/workflows/catalog-check.yml'
+      - 'scripts/check-catalog.mjs'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/catalog-check.yml'
+      - 'scripts/check-catalog.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-check:
+    name: Validate public catalog and theme registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public catalog
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check catalog scripts and active theme registry
+        run: node scripts/check-catalog.mjs
