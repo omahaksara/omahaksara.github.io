@@ -642,6 +642,7 @@ async function loadKatalog(){
     filterWrap.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     render();
   });
+  syncCategoryFilters();
   render();
 }
 async function loadPortofolio(){
