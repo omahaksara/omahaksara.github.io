@@ -32,6 +32,16 @@ if (response.ok) {
     const slugs = active.map(theme => theme.slug);
     check(active.length > 0, 'Registry tidak memiliki tema aktif.');
     check(new Set(slugs).size === slugs.length, 'Ada slug tema aktif yang duplikat.');
+    const treeResponse = await fetch('https://api.github.com/repos/omahaksara/invitation/git/trees/main?recursive=1');
+    check(treeResponse.ok, `Struktur repositori mesin undangan tidak dapat diperiksa (HTTP ${treeResponse.status}).`);
+    if (treeResponse.ok) {
+      const tree = await treeResponse.json();
+      const paths = new Set((tree.tree || []).map(entry => entry.path));
+      for (const theme of active) {
+        check(paths.has(`templates/${theme.slug}/index.html`),
+          `Halaman template tidak ditemukan untuk tema: ${theme.slug}`);
+      }
+    }
     for (const theme of active) {
       check(/^[a-z0-9][a-z0-9-]*$/.test(theme.slug || ''), `Slug tidak valid: ${theme.slug}`);
       check(/^[a-z][a-z0-9-]*$/.test(theme.category || ''), `Kategori tidak valid: ${theme.slug}`);
