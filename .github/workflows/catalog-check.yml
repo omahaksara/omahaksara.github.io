@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - '404.html'
+      - 'scripts/check-short-links.mjs'
       - '.github/workflows/catalog-check.yml'
       - 'scripts/check-catalog.mjs'
   push:
@@ -29,3 +31,5 @@ jobs:
           node-version: 20
       - name: Check catalog scripts and active theme registry
         run: node scripts/check-catalog.mjs
+      - name: Check personalized short-link behavior
+        run: node scripts/check-short-links.mjs
