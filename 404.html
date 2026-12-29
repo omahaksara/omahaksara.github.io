@@ -41,7 +41,8 @@
   const guest = (params.get("to") || pathGuest || "").replace(/\s+/g, " ").trim();
   const queryTheme = params.get("theme") || "";
   const themePattern = /^[a-z0-9][a-z0-9-]*$/i;
-  const requestedTheme = themePattern.test(pathTheme) ? pathTheme : (themePattern.test(queryTheme) ? queryTheme : "");
+  const isDemoClient = client === "demo-katalog";
+  const requestedTheme = themePattern.test(pathTheme) ? pathTheme : (isDemoClient && isPersonalizedShortPath && themePattern.test(queryTheme) ? queryTheme : "");
   const names = document.getElementById("names");
   const setStatus = message => { if (names) names.textContent = message; };
 
@@ -51,7 +52,7 @@
   }
 
   const dataUrl = new URL("clients/" + encodeURIComponent(client) + "/data.json", baseUrl + "/");
-  dataUrl.searchParams.set("_v", "20261110-shortlink-guest-v2");
+  dataUrl.searchParams.set("_v", "20261229-shortlink-demo-theme-guard-v1");
   fetch(dataUrl, { cache: "no-store" })
     .then(response => {
       if (!response.ok) throw new Error("Data undangan tidak ditemukan.");
