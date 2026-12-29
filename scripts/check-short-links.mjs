@@ -3,7 +3,7 @@ import vm from 'node:vm';
 
 const html = await readFile('404.html', 'utf8');
 const indexHtml = await readFile('index.html', 'utf8');
-const inlineScripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
 if (inlineScripts.length !== 1) throw new Error(`Expected one resolver script in 404.html, found ${inlineScripts.length}.`);
