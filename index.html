@@ -606,7 +606,7 @@ async function loadKatalog(){
   }
   function updateDemoLinks(){
     const guest=(guestInput?.value||'').trim()||'Nama Tamu';
-    const guestSegment=encodeURIComponent(guest.normalize('NFKC').trim().replace(/\\s+/g,'-'));
+    const guestSegment=encodeURIComponent(guest.normalize('NFKC').trim().replace(/\s+/g,'-'));
     const demoUrl=slug=>'https://omahaksara.github.io/i/demo-katalog/'+guestSegment+'?theme='+encodeURIComponent(slug||'');
     grid.querySelectorAll('.catalog-demo-link').forEach(link=>{
       link.href=demoUrl(link.dataset.theme);
@@ -638,7 +638,7 @@ async function loadKatalog(){
     shown.forEach(theme=>{
       const title=theme.name;
       const previewGuest=(guestInput?.value||'').trim()||'Nama Tamu';
-      const guestSegment=encodeURIComponent(previewGuest.normalize('NFKC').trim().replace(/\\s+/g,'-'));
+      const guestSegment=encodeURIComponent(previewGuest.normalize('NFKC').trim().replace(/\s+/g,'-'));
       const demo='https://omahaksara.github.io/i/demo-katalog/'+guestSegment+'?theme='+encodeURIComponent(theme.slug);
       const waLink='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo Omah Aksara, saya tertarik melihat dan memesan tema '+title+'.');
       const card=document.createElement('article');card.className='card';
